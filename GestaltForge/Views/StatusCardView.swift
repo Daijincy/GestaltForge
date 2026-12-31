@@ -24,7 +24,13 @@ struct StatusCardView: View {
                 Divider()
                 row("RegionCode", s.displayValue(for: MGKeys.regionCode))
                 row("RegionInfo", s.displayValue(for: MGKeys.regionInfo))
-                row("green-tea", s.displayValue(for: MGKeys.greenTea))
+                if let flags = s.cacheFlags {
+                    row("green-tea / not-green-tea", "\(flags.greenTea ? "true" : "false") / \(flags.notGreenTea ? "true" : "false")")
+                    row("wapi", flags.wapi.map { $0 ? "true" : "false" } ?? "—")
+                } else {
+                    row("CacheData 槽位", "布局未匹配，未读取")
+                }
+                row("机型名称", (s.artwork["ArtworkDeviceProductDescription"] as? String) ?? s.displayValue(for: MGKeys.marketingName))
                 Divider()
                 row("SiriMode", s.displayValue(for: MGKeys.siriMode))
                 row("生成式模型能力", s.displayValue(for: MGKeys.supportsGenerativeModels))
@@ -43,7 +49,7 @@ struct StatusCardView: View {
                 Divider()
                 row("RegionCode", app.liveDisplay(for: MGKeys.regionCode))
                 row("RegionInfo", app.liveDisplay(for: MGKeys.regionInfo))
-                row("green-tea", app.liveDisplay(for: MGKeys.greenTea))
+                row("机型名称", app.liveDisplay(for: MGKeys.marketingName))
                 Divider()
                 row("SiriMode", app.liveDisplay(for: MGKeys.siriMode))
                 row("生成式模型能力", app.liveDisplay(for: MGKeys.supportsGenerativeModels))

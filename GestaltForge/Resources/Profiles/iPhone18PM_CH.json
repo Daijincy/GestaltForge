@@ -1,7 +1,7 @@
 {
   "id": "iphone18pm-ch",
   "displayName": "iPhone 18 Pro Max (CH/A)",
-  "notes": "国行 18 Pro Max（ProductType iPhone19,7，国行监管型号 A3718，板号 V64SAP，芯片平台 t8160）档案。型号/板号/芯片/监管型号取自 YumEdit 的 Apple 机型表；写前自动备份，写后读回校验。仍需完整重启才会在系统里生效。 另：green-tea / not-green-tea 在 GestaltX 中位于 CacheData 二进制槽位而非 CacheExtra，已从本档案移除（见报告）。",
+  "notes": "全方位 18 Pro Max 国行（CH/A）档案：硬件身份（ProductType iPhone19,7 / TargetSubType V64SAP / HardwarePlatform t8160 / 监管型号 A3718）、机型名（ArtworkTraits）、区域（CH/CH/A）、AI 能力全开（含 AudioIntelligence / PersonalTranslator / PhotosCleanUp / HandwritingSynthesis）、显示与设备能力全开、CacheData 槽位去 CH-A 限制（green-tea=0 / not-green-tea=1，wapi=0）并在布局不匹配时自动跳过。写入后需完整重启才生效。",
   "values": {
     "h9jDsbgj7xIVeIQ8S3/X3Q": "iPhone19,7",
     "oYicEKzVTz4/CxxE05pEgQ": "V64SAP",
@@ -55,6 +55,36 @@
     "rb2tKZxlj0Gm2tBmUQSLqQ": true,
     "M1n2sAqf33NAOgZRGxQYBA": true,
     "XNCjqOupLM/S8fNyxRNQTA": true,
-    "YgYIIViDt1kgzyIsIV61vA": true
+    "YgYIIViDt1kgzyIsIV61vA": true,
+    "7brdL5xrEUWnlF9C0kdg5A": true,
+    "aoJSd/MXk7M40NgXTM6x+g": true,
+    "qqrspu7CpuPdZwSDxNY+Fg": 3,
+    "UIParallaxCapability": 0,
+    "a1r7npIrhXsZ7SmKRKC1eA": true,
+    "6IejgN+1Fmu5/QrZFOIeNw": true,
+    "CoWnN4xo783YGn4wLrUatA": true,
+    "SAGvsp6O6kAQ4fEfDJpC4Q": true,
+    "QHxt+hGLaBPbQJbXiUJX3w": true,
+    "CwvKxM2cEogD3p+HYgaW0Q": true,
+    "oOV1jhJbdV3AddkcCg0AEA": true,
+    "cT44WE1EohiwRzhsZ8xEsw": true,
+    "aVL5GE3tx0LSCI/ErfrJGA": true,
+    "/EVOCjM/Nmb2roP5ebtEFA": true,
+    "yhHcB0iH0d1XzPO/CFd3ow": true,
+    "9MZ5AdH43csAUajl/dU+IQ": [
+      1,
+      2
+    ],
+    "EqrsVvjcYDdxHBiQmGhAWw": true,
+    "Oji6HRoPi7rH7HPdWVakuw": true
+  },
+  "artwork": {
+    "ArtworkDeviceProductDescription": "iPhone 18 Pro Max",
+    "ArtworkDeviceSubType": 2868
+  },
+  "cacheFlags": {
+    "greenTea": false,
+    "notGreenTea": true,
+    "wapi": false
   }
 }

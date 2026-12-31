@@ -108,6 +108,27 @@ enum MGKeys {
     static let supportsEnhancedMultitask = MGKey(plain: "DeviceSupportsEnhancedMultitasking", hash: "qeaj75wk3HF4DwQ8qbIi7g")
     static let supportsCollisionSOS     = MGKey(plain: "DeviceSupportsCollisionSOS", hash: "HCzWusHQwZDea6nNhaKndw")
 
+    // MARK: - 显示 / 设备扩展能力（来源：GestaltX Capabilities.swift 全表）
+
+    static let supportsAODHighLuminance = MGKey(plain: "DeviceSupportsAODHighLuminance", hash: "7brdL5xrEUWnlF9C0kdg5A")
+    static let supportsAODFlipbook      = MGKey(plain: "DeviceSupportsAODFlipbook", hash: "aoJSd/MXk7M40NgXTM6x+g")
+    static let aodFlipbookCount         = MGKey(plain: "AODFlipbookCount", hash: "qqrspu7CpuPdZwSDxNY+Fg")
+    static let parallaxCapability       = MGKey(plain: "UIParallaxCapability", hash: "UIParallaxCapability")
+    static let supportsHDRPhotoDisplay  = MGKey(plain: "DeviceSupportsHDRPhotoDisplay", hash: "a1r7npIrhXsZ7SmKRKC1eA")
+    static let supportsPWM              = MGKey(plain: "DeviceSupportsPWM", hash: "6IejgN+1Fmu5/QrZFOIeNw")
+    static let supportsDisplayPort      = MGKey(plain: "DeviceSupportsDisplayPort", hash: "CoWnN4xo783YGn4wLrUatA")
+    static let supportsLiquidGlass      = MGKey(plain: "DeviceSupportsLiquidGlassLowPower", hash: "SAGvsp6O6kAQ4fEfDJpC4Q")
+    static let supportsBootChime        = MGKey(plain: "DeviceSupportsBootChime", hash: "QHxt+hGLaBPbQJbXiUJX3w")
+    static let supportsCameraControl    = MGKey(plain: "DeviceSupportsCameraControl", hash: "CwvKxM2cEogD3p+HYgaW0Q")
+    static let supportsCameraControlSettings = MGKey(plain: "DeviceSupportsCameraControlSettings", hash: "oOV1jhJbdV3AddkcCg0AEA")
+    static let supportsActionButton     = MGKey(plain: "DeviceSupportsActionButton", hash: "cT44WE1EohiwRzhsZ8xEsw")
+    static let supportsAudioMix         = MGKey(plain: "DeviceSupportsAudioMix", hash: "aVL5GE3tx0LSCI/ErfrJGA")
+    static let supportsSpatialFaceTimeAudio = MGKey(plain: "DeviceSupportsSpatialFaceTimeAudio", hash: "/EVOCjM/Nmb2roP5ebtEFA")
+    static let supportsPencil           = MGKey(plain: "DeviceSupportsApplePencil", hash: "yhHcB0iH0d1XzPO/CFd3ow")
+    static let ipadAppCompatibility     = MGKey(plain: "iPadAppCompatibility(SupportedDeviceFamilies)", hash: "9MZ5AdH43csAUajl/dU+IQ")
+    static let internalFeatures         = MGKey(plain: "AppleInternalFeatures", hash: "EqrsVvjcYDdxHBiQmGhAWw")
+    static let internalSettingsBundle   = MGKey(plain: "InternalSettingsBundle", hash: "Oji6HRoPi7rH7HPdWVakuw")
+
     // MARK: - 绝不要改（硬件/安全绑定）
 
     static let uniqueDeviceID           = MGKey(plain: "UniqueDeviceID", hash: "re6Zb+zwFKJNlkQTUeT+/w")
@@ -147,6 +168,11 @@ enum MGKeys {
         supportsTapToWake, supports80ChargeLimit, supportsLandscapeFaceID,
         supportsThunderbolt, supportsLowLatency, supportsTwilight,
         supportsEnhancedMultitask, supportsCollisionSOS,
+        supportsAODHighLuminance, supportsAODFlipbook, aodFlipbookCount, parallaxCapability,
+        supportsHDRPhotoDisplay, supportsPWM, supportsDisplayPort, supportsLiquidGlass,
+        supportsBootChime, supportsCameraControl, supportsCameraControlSettings,
+        supportsActionButton, supportsAudioMix, supportsSpatialFaceTimeAudio, supportsPencil,
+        ipadAppCompatibility, internalFeatures, internalSettingsBundle,
     ]
 
     static let protectedKeys: Set<String> = [

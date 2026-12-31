@@ -1,17 +1,21 @@
 import Foundation
 
-/// 预设里的一个值：JSON 里直接写 string / bool / int。
-enum ProfileValue: Codable, Equatable {
+/// 预设里的一个值：JSON 里直接写 string / bool / int / 数组 / 字典。
+indirect enum ProfileValue: Codable, Equatable {
     case string(String)
     case bool(Bool)
     case integer(Int)
+    case array([ProfileValue])
+    case dictionary([String: ProfileValue])
 
     init(from decoder: Decoder) throws {
         let c = try decoder.singleValueContainer()
         if let b = try? c.decode(Bool.self) { self = .bool(b); return }
         if let i = try? c.decode(Int.self) { self = .integer(i); return }
-        let s = try c.decode(String.self)
-        self = .string(s)
+        if let s = try? c.decode(String.self) { self = .string(s); return }
+        if let a = try? c.decode([ProfileValue].self) { self = .array(a); return }
+        if let d = try? c.decode([String: ProfileValue].self) { self = .dictionary(d); return }
+        throw DecodingError.dataCorruptedError(in: c, debugDescription: "不支持的档案值类型")
     }
 
     func encode(to encoder: Encoder) throws {
@@ -20,6 +24,8 @@ enum ProfileValue: Codable, Equatable {
         case .string(let s): try c.encode(s)
         case .bool(let b): try c.encode(b)
         case .integer(let i): try c.encode(i)
+        case .array(let arr): try c.encode(arr)
+        case .dictionary(let dict): try c.encode(dict)
         }
     }
 
@@ -29,6 +35,8 @@ enum ProfileValue: Codable, Equatable {
         case .string(let s): return s
         case .bool(let b): return b
         case .integer(let i): return i
+        case .array(let arr): return arr.map { $0.plistValue }
+        case .dictionary(let dict): return dict.mapValues { $0.plistValue }
         }
     }
 
@@ -45,8 +53,18 @@ enum ProfileValue: Codable, Equatable {
         case .string(let s): return s
         case .bool(let b): return b ? "true" : "false"
         case .integer(let i): return String(i)
+        case .array(let arr): return "[" + arr.map(\.displayText).joined(separator: ", ") + "]"
+        case .dictionary(let dict):
+            return "{" + dict.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value.displayText)" }.joined(separator: ", ") + "}"
         }
     }
+}
+
+/// CacheData 二进制槽位里的三个布尔开关（对应 GestaltX 的 green-tea / not-green-tea / wapi）
+struct CacheFlagOverrides: Codable, Equatable {
+    var greenTea: Bool?
+    var notGreenTea: Bool?
+    var wapi: Bool?
 }
 
 struct DeviceProfile: Codable, Identifiable, Equatable {
@@ -55,9 +73,19 @@ struct DeviceProfile: Codable, Identifiable, Equatable {
     let notes: String?
     /// 键为混淆后的哈希（与 plist 里一致），值为目标值
     let values: [String: ProfileValue]
+    /// 合并进 ArtworkTraits 字典的成员（如 ArtworkDeviceProductDescription 机型名 / ArtworkDeviceSubType 灵动岛布局）
+    let artwork: [String: ProfileValue]?
+    /// CacheData 槽位开关
+    let cacheFlags: CacheFlagOverrides?
 
     var unresolvedKeys: [String] {
         values.filter { $0.value.isPlaceholder }.map(\.key).sorted()
+    }
+
+    var appliedKeyCount: Int {
+        values.filter { !$0.value.isPlaceholder }.count
+            + (artwork?.filter { !$0.value.isPlaceholder }.count ?? 0)
+            + ([cacheFlags?.greenTea, cacheFlags?.notGreenTea, cacheFlags?.wapi].compactMap { $0 }.count)
     }
 
     func mgKey(for hash: String) -> MGKey? {

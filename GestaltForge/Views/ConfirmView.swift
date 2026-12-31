@@ -22,7 +22,7 @@ struct ConfirmView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         ForEach(app.plan) { c in
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("\(c.key.plain)  [\(c.key.hash.prefix(8))…]")
+                                Text(c.title)
                                     .font(.caption.bold().monospaced())
                                 Text("\(c.oldText)  →  \(c.newText)")
                                     .font(.caption.monospaced())

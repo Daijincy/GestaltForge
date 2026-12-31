@@ -90,6 +90,9 @@ final class AppState: ObservableObject {
             if plan.isEmpty {
                 banner = "当前设备已经是该档案的目标值，无需写入。"
             } else {
+                if profile.cacheFlags != nil && !snapshot.knownCacheLayoutMatches {
+                    banner = "提示：CacheData 布局与已知基线不一致，green-tea / not-green-tea / wapi 槽位开关会被跳过。"
+                }
                 showConfirm = true
             }
         } catch {

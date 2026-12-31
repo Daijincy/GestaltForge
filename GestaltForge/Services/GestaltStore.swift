@@ -9,6 +9,7 @@ enum GestaltError: LocalizedError {
     case vendorNotLinked(String)
     case verificationFailed
     case noBackup
+    case cacheLayoutMismatch
 
     var errorDescription: String? {
         switch self {
@@ -19,6 +20,7 @@ enum GestaltError: LocalizedError {
         case .vendorNotLinked(let n): return "漏洞实现 \(n) 尚未接入（见 Vendor/README.md）"
         case .verificationFailed: return "写入后读回校验失败，已尝试回滚"
         case .noBackup: return "没有可用备份"
+        case .cacheLayoutMismatch: return "CacheData 布局与已知基线不匹配，已跳过槽位开关（green-tea / not-green-tea / wapi）"
         }
     }
 }
@@ -29,35 +31,53 @@ struct GestaltSnapshot {
     let cacheData: Data?
     let cacheUUID: String?
 
+    var artwork: [String: Any] {
+        cacheExtra[MGKeys.artworkTraits.hash] as? [String: Any] ?? [:]
+    }
+
+    var knownCacheLayoutMatches: Bool {
+        CacheLayout.known.matches(cacheUUID: cacheUUID, data: cacheData)
+    }
+
+    var cacheFlags: CacheFlags? {
+        guard let data = cacheData, knownCacheLayoutMatches else { return nil }
+        return CacheDataPatcher.currentFlags(in: data, layout: .known)
+    }
+
     func rawValue(for key: MGKey) -> Any? {
         cacheExtra[key.hash]
     }
 
     func displayValue(for key: MGKey) -> String {
         guard let v = cacheExtra[key.hash] else { return "—" }
+        return Self.text(v) ?? String(describing: v)
+    }
+
+    static func text(_ v: Any?) -> String? {
+        guard let v else { return nil }
         if let b = v as? Bool { return b ? "true" : "false" }
         if let n = v as? NSNumber { return n.stringValue }
         if let s = v as? String { return s }
+        if let arr = v as? [Any] { return "[" + arr.map { text($0) ?? "?" }.joined(separator: ", ") + "]" }
+        if let d = v as? [String: Any] {
+            return "{" + d.sorted { $0.key < $1.key }.map { "\($0.key): \(text($0.value) ?? "?")" }.joined(separator: ", ") + "}"
+        }
         return String(describing: v)
     }
 }
 
 struct Change: Identifiable {
-    let key: MGKey
-    let oldValue: Any?
-    let newValue: Any
-    var id: String { key.hash }
-
-    var oldText: String { Self.text(oldValue) }
-    var newText: String { Self.text(newValue) }
-
-    private static func text(_ v: Any?) -> String {
-        guard let v else { return "（无）" }
-        if let b = v as? Bool { return b ? "true" : "false" }
-        if let n = v as? NSNumber { return n.stringValue }
-        if let s = v as? String { return s }
-        return String(describing: v)
+    enum Target {
+        case extra(MGKey, Any)
+        case artworkMember(String, Any)
+        case cacheFlag(name: String, value: Bool)
     }
+
+    let target: Target
+    let id: String
+    let title: String
+    let oldText: String
+    let newText: String
 }
 
 final class GestaltStore {
@@ -91,9 +111,11 @@ final class GestaltStore {
         )
     }
 
-    /// 生成逐键 diff，并拦截受保护键与未回填占位值
+    /// 生成逐键 diff：CacheExtra 键 + ArtworkTraits 成员 + CacheData 槽位开关
     func plan(profile: DeviceProfile, snapshot: GestaltSnapshot) throws -> [Change] {
         var changes: [Change] = []
+
+        // 1) CacheExtra 键值
         for (hash, value) in profile.values {
             if value.isPlaceholder { continue }
             if MGKeys.protectedKeys.contains(hash) { throw GestaltError.protectedKey(hash) }
@@ -101,26 +123,107 @@ final class GestaltStore {
             let old = snapshot.rawValue(for: key)
             let new = value.plistValue
             if !Self.equal(old, new) {
-                changes.append(Change(key: key, oldValue: old, newValue: new))
+                changes.append(Change(
+                    target: .extra(key, new),
+                    id: "extra:\(hash)",
+                    title: "\(key.plain)  [\(hash.prefix(8))…]",
+                    oldText: Self.text(old) ?? "（无）",
+                    newText: Self.text(new) ?? "?"
+                ))
             }
         }
-        return changes.sorted { $0.key.plain < $1.key.plain }
+
+        // 2) ArtworkTraits 字典成员（机型名 / 灵动岛布局）
+        if let artwork = profile.artwork {
+            for (member, value) in artwork {
+                if value.isPlaceholder { continue }
+                let old = snapshot.artwork[member]
+                let new = value.plistValue
+                if !Self.equal(old, new) {
+                    changes.append(Change(
+                        target: .artworkMember(member, new),
+                        id: "artwork:\(member)",
+                        title: "\(member)  [ArtworkTraits]",
+                        oldText: Self.text(old) ?? "（无）",
+                        newText: Self.text(new) ?? "?"
+                    ))
+                }
+            }
+        }
+
+        // 3) CacheData 二进制槽位（green-tea / not-green-tea / wapi），布局不匹配时跳过
+        if let flags = profile.cacheFlags, let data = snapshot.cacheData, snapshot.knownCacheLayoutMatches,
+           let current = CacheDataPatcher.currentFlags(in: data, layout: .known) {
+            func addFlag(name: String, old: Bool, new: Bool?) {
+                guard let new, old != new else { return }
+                changes.append(Change(
+                    target: .cacheFlag(name: name, value: new),
+                    id: "cache:\(name)",
+                    title: "\(name)  [CacheData]",
+                    oldText: old ? "true" : "false",
+                    newText: new ? "true" : "false"
+                ))
+            }
+            addFlag(name: "green-tea", old: current.greenTea, new: flags.greenTea)
+            addFlag(name: "not-green-tea", old: current.notGreenTea, new: flags.notGreenTea)
+            if let oldWapi = current.wapi {
+                addFlag(name: "wapi", old: oldWapi, new: flags.wapi)
+            }
+        }
+
+        return changes.sorted { $0.title < $1.title }
     }
 
-    /// 应用 diff 并序列化为二进制 plist（CacheData / CacheUUID 原样保留）
+    /// 应用 diff 并序列化为二进制 plist
     func render(snapshot: GestaltSnapshot, changes: [Change]) throws -> Data {
         var root = snapshot.root
         var extra = snapshot.cacheExtra
+        var artwork = snapshot.artwork
+        var cacheData = snapshot.cacheData
+        var artworkDirty = false
+        var green: Bool? = nil
+        var notGreen: Bool? = nil
+        var wapi: Bool? = nil
+
         for c in changes {
-            if MGKeys.protectedKeys.contains(c.key.hash) { throw GestaltError.protectedKey(c.key.hash) }
-            extra[c.key.hash] = c.newValue
+            switch c.target {
+            case .extra(let key, let value):
+                if MGKeys.protectedKeys.contains(key.hash) { throw GestaltError.protectedKey(key.hash) }
+                extra[key.hash] = value
+            case .artworkMember(let member, let value):
+                artwork[member] = value
+                artworkDirty = true
+            case .cacheFlag(let name, let value):
+                switch name {
+                case "green-tea": green = value
+                case "not-green-tea": notGreen = value
+                case "wapi": wapi = value
+                default: break
+                }
+            }
+        }
+        if artworkDirty {
+            extra[MGKeys.artworkTraits.hash] = artwork
         }
         root["CacheExtra"] = extra
+
+        if green != nil || notGreen != nil || wapi != nil {
+            guard let data = cacheData, snapshot.knownCacheLayoutMatches else {
+                throw GestaltError.cacheLayoutMismatch
+            }
+            cacheData = try CacheDataPatcher.patch(data, layout: .known, greenTea: green, notGreenTea: notGreen, wapi: wapi)
+            root["CacheData"] = cacheData
+        }
+
         return try PropertyListSerialization.data(fromPropertyList: root, format: .binary, options: 0)
     }
 
     static func sha256(_ data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    static func text(_ v: Any?) -> String? {
+        GestaltSnapshot.text(v)
     }
 
     private static func equal(_ a: Any?, _ b: Any) -> Bool {
@@ -129,6 +232,12 @@ final class GestaltStore {
         case (let x as Bool, let y as Bool): return x == y
         case (let x as NSNumber, let y as NSNumber): return x.isEqual(to: y)
         case (let x as String, let y as String): return x == y
+        case (let x as [Any], let y as [Any]):
+            guard x.count == y.count else { return false }
+            return zip(x, y).allSatisfy { equal($0.0, $0.1) }
+        case (let x as [String: Any], let y as [String: Any]):
+            guard x.count == y.count else { return false }
+            return x.allSatisfy { k, v in y[k].map { equal(v, $0) } ?? false }
         default: return false
         }
     }
