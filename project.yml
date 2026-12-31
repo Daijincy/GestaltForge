@@ -37,3 +37,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gestaltforge.app
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        SWIFT_OBJC_BRIDGING_HEADER: GestaltForge/Vendor/GestaltForge-Bridging-Header.h
+        HEADER_SEARCH_PATHS:
+          - "$(SRCROOT)/GestaltForge/Vendor"
+        CLANG_ENABLE_MODULES: YES

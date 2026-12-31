@@ -5,8 +5,14 @@ struct StatusCardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("设备状态")
-                .font(.headline)
+            HStack {
+                Text("设备状态")
+                    .font(.headline)
+                Spacer()
+                Text(app.snapshot != nil ? "缓存直读" : "libMobileGestalt 只读")
+                    .font(.caption2)
+                    .foregroundStyle(app.snapshot != nil ? .green : .orange)
+            }
 
             if let s = app.snapshot {
                 row("ProductType", s.displayValue(for: MGKeys.productType))
@@ -27,9 +33,28 @@ struct StatusCardView: View {
                     row("CacheUUID", String(uuid.prefix(12)) + "…")
                 }
             } else {
-                Text("读不到 MobileGestalt 缓存（可能未取得沙盒权限）")
-                    .font(.footnote)
-                    .foregroundStyle(.orange)
+                // 兜底：MGCopyAnswer，只能读部分键
+                row("ProductType", app.liveDisplay(for: MGKeys.productType))
+                row("HWModelStr", app.liveDisplay(for: MGKeys.hwModelStr))
+                row("BoardId", app.liveDisplay(for: MGKeys.boardId))
+                row("ChipID", app.liveDisplay(for: MGKeys.chipId))
+                row("ModelNumber", app.liveDisplay(for: MGKeys.modelNumber))
+                row("监管型号", app.liveDisplay(for: MGKeys.regulatoryModelNumber))
+                Divider()
+                row("RegionCode", app.liveDisplay(for: MGKeys.regionCode))
+                row("RegionInfo", app.liveDisplay(for: MGKeys.regionInfo))
+                row("green-tea", app.liveDisplay(for: MGKeys.greenTea))
+                Divider()
+                row("SiriMode", app.liveDisplay(for: MGKeys.siriMode))
+                row("生成式模型能力", app.liveDisplay(for: MGKeys.supportsGenerativeModels))
+                row("灵动岛/AOD", "\(app.liveDisplay(for: MGKeys.supportsDynamicIsland)) / \(app.liveDisplay(for: MGKeys.supportsAlwaysOnDisplay))")
+
+                if let err = app.readError {
+                    Text("缓存文件不可读（未取得沙盒权限）：\(err)")
+                        .font(.caption2)
+                        .foregroundStyle(.orange)
+                        .textSelection(.enabled)
+                }
             }
         }
         .padding()

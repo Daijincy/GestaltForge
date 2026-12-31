@@ -92,6 +92,16 @@ struct HomeView: View {
     private var actionSection: some View {
         VStack(spacing: 12) {
             Button {
+                app.attemptSandboxRead()
+            } label: {
+                Label("申请沙盒权限并重新读取", systemImage: "lock.open")
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+            }
+            .buttonStyle(.bordered)
+            .tint(.cyan)
+
+            Button {
                 app.preparePlan()
             } label: {
                 Text("一键写入 · \(app.selectedProfile?.displayName ?? "—")")

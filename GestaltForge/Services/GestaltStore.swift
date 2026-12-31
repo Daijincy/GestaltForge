@@ -61,7 +61,7 @@ struct Change: Identifiable {
 }
 
 final class GestaltStore {
-    static let plistPath = "/private/var/mobile/Containers/Shared/SystemGroup/systemgroup.com.apple.mobilegestaltcache/Library/Caches/com.apple.MobileGestalt.plist"
+    static let plistPath = "/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.mobilegestaltcache/Library/Caches/com.apple.MobileGestalt.plist"
 
     func loadData() throws -> Data {
         guard let data = FileManager.default.contents(atPath: Self.plistPath) else {

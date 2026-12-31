@@ -4,6 +4,8 @@ import SwiftUI
 @MainActor
 final class AppState: ObservableObject {
     @Published var snapshot: GestaltSnapshot?
+    @Published var liveValues: [String: String] = [:]
+    @Published var readError: String?
     @Published var profiles: [DeviceProfile] = ProfileStore.loadBundled()
     @Published var selectedProfileID: String?
     @Published var provider: ProviderKind = .splork
@@ -31,13 +33,43 @@ final class AppState: ObservableObject {
     }
 
     func refresh() {
+        // 1) 走缓存文件（需要沙盒权限）
         do {
             snapshot = try store.snapshot()
+            readError = nil
         } catch {
             snapshot = nil
+            readError = error.localizedDescription
+        }
+        // 2) 兜底：libMobileGestalt 只读能力值，不需要逃逸
+        liveValues = MGQuery.liveValues()
+        if snapshot == nil && !MGQuery.isAvailable {
+            readError = (readError ?? "") + "（MGCopyAnswer 也不可用）"
+        }
+    }
+
+    /// 仅在没有缓存快照时用于展示
+    func liveDisplay(for key: MGKey) -> String {
+        liveValues[key.hash] ?? "—"
+    }
+
+    /// 主动尝试申请沙盒权限（调用当前选择的漏洞路线）
+    func attemptSandboxRead() {
+        do {
+            let providerImpl = router.provider(for: provider)
+            try providerImpl.acquireAccess(to: GestaltStore.plistPath)
+            refresh()
+            if snapshot == nil {
+                errorMessage = readError ?? "已取权但仍读不到缓存"
+            } else {
+                banner = "已取得缓存读写权限。"
+            }
+        } catch {
             errorMessage = error.localizedDescription
         }
     }
+
+    var hasCacheAccess: Bool { snapshot != nil }
 
     func reloadBackups() {
         backups = backupManager.list()
@@ -45,7 +77,11 @@ final class AppState: ObservableObject {
 
     /// 生成待写入的 diff；有未回填占位值会提示
     func preparePlan() {
-        guard let snapshot, let profile = selectedProfile else { return }
+        guard let snapshot else {
+            errorMessage = "当前还读不到 MobileGestalt 缓存，需要先取得沙盒权限（接入漏洞实现后点“申请沙盒权限”）。"
+            return
+        }
+        guard let profile = selectedProfile else { return }
         do {
             plan = try store.plan(profile: profile, snapshot: snapshot)
             if !profile.unresolvedKeys.isEmpty {
