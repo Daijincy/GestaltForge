@@ -1,7 +1,7 @@
 {
   "id": "iphone18pm-ch",
   "displayName": "iPhone 18 Pro Max (CH/A)",
-  "notes": "全方位 18 Pro Max 国行（CH/A）档案：硬件身份（ProductType iPhone19,7 / TargetSubType V64SAP / HardwarePlatform t8160 / 监管型号 A3718）、机型名（ArtworkTraits）、区域（CH/CH/A）、AI 能力全开（含 AudioIntelligence / PersonalTranslator / PhotosCleanUp / HandwritingSynthesis）、显示与设备能力全开、CacheData 槽位去 CH-A 限制（green-tea=0 / not-green-tea=1，wapi=0）并在布局不匹配时自动跳过。写入后需完整重启才生效。",
+  "notes": "全方位 18 Pro Max 国行（CH/A）档案：硬件身份、机型名 ArtworkTraits、区域 CH/CH-A、AI 能力全开、显示与设备能力全开；不改动后置相机相关身份字段（ProductTypeDescForCamera / HWModelDescriptionForCamera 已移除以免相机不可用）；CacheData 槽位去 CH-A 限制（运行时扫描布局，失败则用基线并在不匹配时跳过）；同时写入 Eligibility（GREYMATTER=4 / CALCIUM=2）用于中国区 Apple 智能 / 千问。写入后请完整重启设备。",
   "values": {
     "h9jDsbgj7xIVeIQ8S3/X3Q": "iPhone19,7",
     "oYicEKzVTz4/CxxE05pEgQ": "V64SAP",
@@ -11,7 +11,6 @@
     "GGIIDN/ANr8X2WrgS6nBYQ": "V64SAP",
     "bbtR9jQx50Fv5Af/affNtA": "iPhone 18 Pro Max",
     "0+nc/Udy4WNG8S+Q7a/s1A": "iPhone19,7",
-    "myx96YOqBSDzLwljSYWBiQ": "iPhone19,7",
     "G91h5IuJvXISeyngNFqEpg": "iPhone19,7",
     "+1TeoctsaQC55zwHZ6MESg": "iPhone19,7",
     "GEsznZwAYGOa1a67QU1Uew": "iPhone19,7",
@@ -23,7 +22,6 @@
     "b4e7mEbjqfewD6oXmo9U5g": "V64SAP",
     "oQNDePXjSD1z7W0ddqt9tg": "V64SAP",
     "uCIk6n9Am5fsV2cTjhqFQw": "V64SAP",
-    "yAfB6E2v0++rHtdW7SDg8w": "V64SAP",
     "j9Th5smJpdztHwc+i39zIg": "iPhone 18 Pro Max",
     "Z/dqyWS6OZTRy10UcmUAhw": "iPhone 18 Pro Max",
     "h63QSdBCiT/z0WU6rdQv6Q": "CH",
@@ -87,5 +85,6 @@
     "notGreenTea": true,
     "wapi": false
   },
-  "rewriteCompatibleVariants": true
+  "rewriteCompatibleVariants": true,
+  "chinaAI": true
 }

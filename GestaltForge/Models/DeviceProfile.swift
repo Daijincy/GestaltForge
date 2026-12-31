@@ -79,6 +79,8 @@ struct DeviceProfile: Codable, Identifiable, Equatable {
     let cacheFlags: CacheFlagOverrides?
     /// 为 true 时按目标 ProductType 改写 CompatibleAppVariants 数组里的旧机型字符串（同 YumEdit applyExperimentFields）
     let rewriteCompatibleVariants: Bool?
+    /// 是否同时写入 eligibility 的 GREYMATTER / CALCIUM 域（中国区 Apple 智能 / 千问）
+    let chinaAI: Bool?
 
     var unresolvedKeys: [String] {
         var out = values.filter { $0.value.isPlaceholder }.map(\.key)

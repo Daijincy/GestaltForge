@@ -32,18 +32,18 @@ struct GestaltSnapshot {
     let cacheExtra: [String: Any]
     let cacheData: Data?
     let cacheUUID: String?
+    /// 运行时扫描 libMobileGestalt 镜像解析出的 CacheData 布局（失败则退回 GestaltX 基线）
+    let cacheLayout: CacheLayout?
 
     var artwork: [String: Any] {
         cacheExtra[MGKeys.artworkTraits.hash] as? [String: Any] ?? [:]
     }
 
-    var knownCacheLayoutMatches: Bool {
-        CacheLayout.known.matches(cacheUUID: cacheUUID, data: cacheData)
-    }
+    var knownCacheLayoutMatches: Bool { cacheLayout != nil }
 
     var cacheFlags: CacheFlags? {
-        guard let data = cacheData, knownCacheLayoutMatches else { return nil }
-        return CacheDataPatcher.currentFlags(in: data, layout: .known)
+        guard let data = cacheData, let layout = cacheLayout else { return nil }
+        return CacheDataPatcher.currentFlags(in: data, layout: layout)
     }
 
     func rawValue(for key: MGKey) -> Any? {
@@ -73,6 +73,8 @@ struct Change: Identifiable {
         case extra(MGKey, Any)
         case artworkMember(String, Any)
         case cacheFlag(name: String, value: Bool)
+        /// 仅用于写入前的确认展示；实际写入在 AppState.executeWrite 的 Eligibility 步骤完成
+        case eligibility(domain: String)
     }
 
     let target: Target
@@ -105,11 +107,14 @@ final class GestaltStore {
         guard let extra = root["CacheExtra"] as? [String: Any] else {
             throw GestaltError.missingCacheExtra
         }
+        let cacheData = root["CacheData"] as? Data
+        let cacheUUID = root["CacheUUID"] as? String
         return GestaltSnapshot(
             root: root,
             cacheExtra: extra,
-            cacheData: root["CacheData"] as? Data,
-            cacheUUID: root["CacheUUID"] as? String
+            cacheData: cacheData,
+            cacheUUID: cacheUUID,
+            cacheLayout: CacheLayout.resolve(cacheUUID: cacheUUID, data: cacheData)
         )
     }
 
@@ -174,8 +179,8 @@ final class GestaltStore {
         }
 
         // 3) CacheData 二进制槽位（green-tea / not-green-tea / wapi），布局不匹配时跳过
-        if let flags = profile.cacheFlags, let data = snapshot.cacheData, snapshot.knownCacheLayoutMatches,
-           let current = CacheDataPatcher.currentFlags(in: data, layout: .known) {
+        if let flags = profile.cacheFlags, let data = snapshot.cacheData, let layout = snapshot.cacheLayout,
+           let current = CacheDataPatcher.currentFlags(in: data, layout: layout) {
             func addFlag(name: String, old: Bool, new: Bool?) {
                 guard let new, old != new else { return }
                 changes.append(Change(
@@ -191,6 +196,17 @@ final class GestaltStore {
             if let oldWapi = current.wapi {
                 addFlag(name: "wapi", old: oldWapi, new: flags.wapi)
             }
+        }
+
+        // 4) Eligibility（中国区 Apple 智能 / 千问）：只做确认展示，写入由 EligibilityStore 完成
+        if profile.chinaAI == true {
+            changes.append(Change(
+                target: .eligibility(domain: EligibilityStore.greymatterDomain),
+                id: "eligibility:greymatter",
+                title: "Eligibility GREYMATTER / CALCIUM  [eligibilityd]",
+                oldText: "当前值",
+                newText: "GREYMATTER answer=4, CALCIUM answer=2"
+            ))
         }
 
         return changes.sorted { $0.title < $1.title }
@@ -215,6 +231,8 @@ final class GestaltStore {
             case .artworkMember(let member, let value):
                 artwork[member] = value
                 artworkDirty = true
+            case .eligibility:
+                break
             case .cacheFlag(let name, let value):
                 switch name {
                 case "green-tea": green = value
@@ -230,10 +248,10 @@ final class GestaltStore {
         root["CacheExtra"] = extra
 
         if green != nil || notGreen != nil || wapi != nil {
-            guard let data = cacheData, snapshot.knownCacheLayoutMatches else {
+            guard let data = cacheData, let layout = snapshot.cacheLayout else {
                 throw GestaltError.cacheLayoutMismatch
             }
-            cacheData = try CacheDataPatcher.patch(data, layout: .known, greenTea: green, notGreenTea: notGreen, wapi: wapi)
+            cacheData = try CacheDataPatcher.patch(data, layout: layout, greenTea: green, notGreenTea: notGreen, wapi: wapi)
             root["CacheData"] = cacheData
         }
 

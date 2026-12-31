@@ -40,6 +40,14 @@ final class BackupManager {
         return record
     }
 
+    /// 把 Eligibility 等配套文件原件存进同一个备份文件夹，便于回滚/排查
+    func saveCompanion(record: BackupRecord, name: String, data: Data) throws {
+        let folder = root.appendingPathComponent(record.folderName, isDirectory: true)
+            .appendingPathComponent("Companion", isDirectory: true)
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        try data.write(to: folder.appendingPathComponent(name))
+    }
+
     func list() -> [BackupRecord] {
         guard let data = try? Data(contentsOf: metaURL),
               let records = try? JSONDecoder().decode([BackupRecord].self, from: data) else { return [] }

@@ -15,7 +15,6 @@ final class AppState: ObservableObject {
     @Published var banner: String?
     @Published var busy = false
     @Published var showConfirm = false
-    @Published var showRespring = false
 
     private let store = GestaltStore()
     private let backupManager = BackupManager()
@@ -132,7 +131,20 @@ final class AppState: ObservableObject {
             try InPlaceWriter.write(rendered, to: GestaltStore.plistPath)
 
             if InPlaceWriter.readBackMatches(rendered, at: GestaltStore.plistPath) {
-                banner = "写入成功，已备份到 \(record.folderName)。请完整重启或 Respring 后验证。"
+                var eligSummary = ""
+                if selectedProfile?.chinaAI == true {
+                    let results = EligibilityStore().applyChinaAI(grant: { VendorBridge.shared.grant(path: $0) })
+                    for r in results {
+                        if let original = r.originalData {
+                            try? backupManager.saveCompanion(record: record, name: (r.path as NSString).lastPathComponent, data: original)
+                        }
+                    }
+                    eligSummary = " Eligibility：" + results.map { r in
+                        let name = (r.path as NSString).lastPathComponent
+                        return "\(name) \(r.ok ? "已写入" : "未写入（\(r.message)）")"
+                    }.joined(separator: "；") + "。"
+                }
+                banner = "写入成功，已备份到 \(record.folderName)。\(eligSummary)请完整重启设备后生效。"
                 plan = []
                 refresh()
             } else {

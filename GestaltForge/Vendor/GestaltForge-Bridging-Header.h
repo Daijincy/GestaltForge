@@ -9,3 +9,5 @@
 #include "bad_query.h"
 #include "SigningGroups.h"
 #include "CacheTokenAccess.h"
+#include "Hotd0gShim.h"
+#include "GFMobileGestaltImage.h"

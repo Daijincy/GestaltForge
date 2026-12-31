@@ -41,3 +41,4 @@ targets:
         HEADER_SEARCH_PATHS:
           - "$(SRCROOT)/GestaltForge/Vendor"
         CLANG_ENABLE_MODULES: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
