@@ -14,6 +14,8 @@ enum MGKeys {
     // MARK: - 硬件身份（服务器/激活判断"你是不是 18 Pro Max"的核心）
 
     static let productType            = MGKey(plain: "ProductType", hash: "h9jDsbgj7xIVeIQ8S3/X3Q")
+    static let targetSubType          = MGKey(plain: "TargetSubType(板号串)", hash: "oYicEKzVTz4/CxxE05pEgQ")
+    static let hardwarePlatform       = MGKey(plain: "HardwarePlatform(CPU)", hash: "5pYKlGnYYBzGvAlIU8RjEQ")
     static let hwModelStr             = MGKey(plain: "HWModelStr", hash: "/YYygAofPDbhrwToVsXdeA")
     static let hwModelUniqueStr       = MGKey(plain: "HWModelUniqueStr", hash: "GGIIDN/ANr8X2WrgS6nBYQ")
     static let boardId                = MGKey(plain: "BoardId", hash: "0uthiXrHZ212KvcJizKHEw")
@@ -34,6 +36,14 @@ enum MGKeys {
     static let hwModelDescUser        = MGKey(plain: "HWModelDescriptionForUserVisibility", hash: "ZGraRMW0TsxCvONeeJ5C2w")
     static let hwModelDescAudio       = MGKey(plain: "HWModelDescriptionForAudio", hash: "dW5fpt/6HhaTbnK/UqL6cA")
     static let hwModelDescPower       = MGKey(plain: "HWModelDescriptionForPowerPerf", hash: "b4e7mEbjqfewD6oXmo9U5g")
+    static let hwModelDescTesting     = MGKey(plain: "HWModelDescriptionForAutomatedTesting", hash: "oQNDePXjSD1z7W0ddqt9tg")
+    static let hwModelDescAnalytics   = MGKey(plain: "HWModelDescriptionForAnalytics", hash: "uCIk6n9Am5fsV2cTjhqFQw")
+    static let hwModelDescCamera      = MGKey(plain: "HWModelDescriptionForCamera", hash: "yAfB6E2v0++rHtdW7SDg8w")
+    static let subProductType         = MGKey(plain: "SubProductType", hash: "GqAdWRLnC7oYQrNYF48VYA")
+    static let productTypeDescTesting = MGKey(plain: "ProductTypeDescForAutomatedTesting", hash: "MKE8hwsOxxRCtwBk2aDBZA")
+    static let productTypeDescAnalytics = MGKey(plain: "ProductTypeDescForAnalytics", hash: "xNN67KktpWp7syTT3S1BFA")
+    static let cameraProductType      = MGKey(plain: "ProductTypeForCamera", hash: "myx96YOqBSDzLwljSYWBiQ")
+    static let compatibleAppVariants  = MGKey(plain: "CompatibleAppVariants", hash: "VuGdqp8UBpi9vPWHlPluVQ")
     static let marketingName          = MGKey(plain: "marketing-name", hash: "Z/dqyWS6OZTRy10UcmUAhw")
     static let marketingSocName       = MGKey(plain: "marketing-soc-name", hash: "Z06ZMtQY6G3kKrC7fs/gOA")
     static let deviceName             = MGKey(plain: "DeviceName", hash: "rkqlwPcRHwixY4gapPjanw")
@@ -44,6 +54,7 @@ enum MGKeys {
 
     static let regionCode             = MGKey(plain: "RegionCode", hash: "h63QSdBCiT/z0WU6rdQv6Q")
     static let regionInfo             = MGKey(plain: "RegionInfo", hash: "zHeENZu+wbg7PUprwNwBWg")
+    static let regionInfoSysconfig    = MGKey(plain: "RegionInfoFromSysconfig", hash: "yK+xavymRGZ3xWc1tb8XDg")
     static let countryOfOrigin        = MGKey(plain: "CountryOfOrigin", hash: "gizLvTWx1sMUYQ9EYr/N4g")
     static let greenTea               = MGKey(plain: "green-tea", hash: "iyfxmLogGVIaH7aEgqwcIA")
     static let notGreenTea            = MGKey(plain: "not-green-tea", hash: "4snMZS8LJkSctKypt2m+xA")
@@ -99,19 +110,21 @@ enum MGKeys {
     // MARK: - 分组（给 UI / 编辑器用）
 
     static let identityGroup: [MGKey] = [
-        productType, hwModelStr, hwModelUniqueStr, boardId, chipId,
-        modelNumber, regulatoryModelNumber, physicalHardwareName, thinningProductType,
+        productType, targetSubType, hardwarePlatform, hwModelStr, hwModelUniqueStr, boardId, chipId,
+        modelNumber, regulatoryModelNumber, physicalHardwareName, thinningProductType, cameraProductType,
     ]
 
     static let descriptionGroup: [MGKey] = [
         marketingProductName, productName, marketingDeviceFamily,
         productTypeDescUser, productTypeDescAudio, productTypeDescPower,
+        productTypeDescTesting, productTypeDescAnalytics, subProductType,
         hwModelDescUser, hwModelDescAudio, hwModelDescPower,
+        hwModelDescTesting, hwModelDescAnalytics, hwModelDescCamera,
         marketingName, marketingSocName, deviceName, deviceSubBrand, itunesFamilyID,
     ]
 
     static let regionGroup: [MGKey] = [
-        regionCode, regionInfo, countryOfOrigin, greenTea, notGreenTea,
+        regionCode, regionInfo, regionInfoSysconfig, countryOfOrigin, greenTea, notGreenTea,
     ]
 
     static let capabilityGroup: [MGKey] = [
