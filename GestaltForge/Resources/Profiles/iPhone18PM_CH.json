@@ -1,7 +1,7 @@
 {
   "id": "iphone18pm-ch",
   "displayName": "iPhone 18 Pro Max (CH/A)",
-  "notes": "国行 18 Pro Max（ProductType iPhone19,7，国行监管型号 A3718，板号 V64SAP，芯片平台 t8160）档案。型号/板号/芯片/监管型号取自 YumEdit 的 Apple 机型表；写前自动备份，写后读回校验。仍需完整重启才会在系统里生效。",
+  "notes": "国行 18 Pro Max（ProductType iPhone19,7，国行监管型号 A3718，板号 V64SAP，芯片平台 t8160）档案。型号/板号/芯片/监管型号取自 YumEdit 的 Apple 机型表；写前自动备份，写后读回校验。仍需完整重启才会在系统里生效。 另：green-tea / not-green-tea 在 GestaltX 中位于 CacheData 二进制槽位而非 CacheExtra，已从本档案移除（见报告）。",
   "values": {
     "h9jDsbgj7xIVeIQ8S3/X3Q": "iPhone19,7",
     "oYicEKzVTz4/CxxE05pEgQ": "V64SAP",
@@ -12,7 +12,6 @@
     "bbtR9jQx50Fv5Af/affNtA": "iPhone 18 Pro Max",
     "0+nc/Udy4WNG8S+Q7a/s1A": "iPhone19,7",
     "myx96YOqBSDzLwljSYWBiQ": "iPhone19,7",
-
     "G91h5IuJvXISeyngNFqEpg": "iPhone19,7",
     "+1TeoctsaQC55zwHZ6MESg": "iPhone19,7",
     "GEsznZwAYGOa1a67QU1Uew": "iPhone19,7",
@@ -27,14 +26,10 @@
     "yAfB6E2v0++rHtdW7SDg8w": "V64SAP",
     "j9Th5smJpdztHwc+i39zIg": "iPhone 18 Pro Max",
     "Z/dqyWS6OZTRy10UcmUAhw": "iPhone 18 Pro Max",
-
     "h63QSdBCiT/z0WU6rdQv6Q": "CH",
     "yK+xavymRGZ3xWc1tb8XDg": "CH/A",
     "zHeENZu+wbg7PUprwNwBWg": "CH/A",
     "gizLvTWx1sMUYQ9EYr/N4g": "CHN",
-    "iyfxmLogGVIaH7aEgqwcIA": true,
-    "4snMZS8LJkSctKypt2m+xA": false,
-
     "a3n5T9sFtlyQ74NEp9ESxg": 2,
     "A62OafQ85EJAiiqKn4agtg": true,
     "O/7gbXWA5X2IRPVtDRU+bw": true,
@@ -45,7 +40,6 @@
     "U+73bmG4kBGj6kpreQXUTQ": true,
     "TusANsf9Lfe3P/9fIXXSrQ": true,
     "4D8XW4YwJI7QvyPhv1TEdw": true,
-
     "YlEtTtHlNesRBMal1CqRaA": true,
     "2OOJf1VhaM7NxfRok3HbWQ": true,
     "ykpu7qyhqFweVMKtxNylWA": true,
@@ -57,6 +51,10 @@
     "1CFbwvaGHR/89vDu2VjnpQ": true,
     "1Bk5Dr0hTb0bYXl04068MQ": true,
     "qeaj75wk3HF4DwQ8qbIi7g": true,
-    "HCzWusHQwZDea6nNhaKndw": true
+    "HCzWusHQwZDea6nNhaKndw": true,
+    "rb2tKZxlj0Gm2tBmUQSLqQ": true,
+    "M1n2sAqf33NAOgZRGxQYBA": true,
+    "XNCjqOupLM/S8fNyxRNQTA": true,
+    "YgYIIViDt1kgzyIsIV61vA": true
   }
 }

@@ -82,6 +82,17 @@ enum MGKeys {
     static let supportsAlwaysListeningHeySiri = MGKey(plain: "DeviceSupportsAlwaysListeningHeySiri", hash: "TusANsf9Lfe3P/9fIXXSrQ")
     static let supportsRaiseToSpeak         = MGKey(plain: "DeviceSupportsRaiseToSpeak", hash: "4D8XW4YwJI7QvyPhv1TEdw")
 
+    // MARK: - AI 扩展能力（来源：GestaltX Capabilities.swift）
+
+    static let audioIntelligence     = MGKey(plain: "AudioIntelligence", hash: "rb2tKZxlj0Gm2tBmUQSLqQ")
+    static let personalTranslator    = MGKey(plain: "PersonalTranslator", hash: "M1n2sAqf33NAOgZRGxQYBA")
+    static let photosCleanUp         = MGKey(plain: "PhotosCleanUp", hash: "XNCjqOupLM/S8fNyxRNQTA")
+    static let handwritingSynthesis  = MGKey(plain: "HandwritingSynthesis", hash: "YgYIIViDt1kgzyIsIV61vA")
+    /// 设备专属的 On-Device Siri 能力类型：GestaltX 不提供强制 enable（只允许保留/恢复原值/移除），乱写可能损坏 AI Siri 界面
+    static let onDeviceSiriType      = MGKey(plain: "OnDeviceSiriCapabilityType", hash: "K/R1GfGfCkXvEhaPS2Vrng")
+    /// 位于 CacheData 二进制槽位的 WAPI 布尔（不是 CacheExtra）
+    static let wapi                  = MGKey(plain: "wapi", hash: "hiHut/WR+B9Lx/vd0WyeNg")
+
     // MARK: - 显示 / 交互能力
 
     static let supportsDynamicIsland    = MGKey(plain: "DeviceSupportsDynamicIsland", hash: "YlEtTtHlNesRBMal1CqRaA")
@@ -131,6 +142,7 @@ enum MGKeys {
         siriMode, supportsGenerativeModels, onDeviceSiriCapability, siriOfflineCapability,
         supportsSiriSpeaks, supportsSiriSpokenMessages, supportsSiriHub,
         supportsAlwaysListening, supportsAlwaysListeningHeySiri, supportsRaiseToSpeak,
+        audioIntelligence, personalTranslator, photosCleanUp, handwritingSynthesis,
         supportsDynamicIsland, supportsAlwaysOnDisplay, supportsAODVibrancy, supportsAlwaysOnTime,
         supportsTapToWake, supports80ChargeLimit, supportsLandscapeFaceID,
         supportsThunderbolt, supportsLowLatency, supportsTwilight,
