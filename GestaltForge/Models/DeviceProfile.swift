@@ -77,9 +77,13 @@ struct DeviceProfile: Codable, Identifiable, Equatable {
     let artwork: [String: ProfileValue]?
     /// CacheData 槽位开关
     let cacheFlags: CacheFlagOverrides?
+    /// 为 true 时按目标 ProductType 改写 CompatibleAppVariants 数组里的旧机型字符串（同 YumEdit applyExperimentFields）
+    let rewriteCompatibleVariants: Bool?
 
     var unresolvedKeys: [String] {
-        values.filter { $0.value.isPlaceholder }.map(\.key).sorted()
+        var out = values.filter { $0.value.isPlaceholder }.map(\.key)
+        out += (artwork ?? [:]).filter { $0.value.isPlaceholder }.map { "artwork:\($0.key)" }
+        return out.sorted()
     }
 
     var appliedKeyCount: Int {

@@ -39,6 +39,9 @@ struct HomeView: View {
             .sheet(isPresented: $app.showConfirm) {
                 ConfirmView()
             }
+            .sheet(isPresented: $app.showRespring) {
+                NeoSpringView()
+            }
             .alert("出错了", isPresented: Binding(
                 get: { app.errorMessage != nil },
                 set: { if !$0 { app.errorMessage = nil } }
@@ -122,7 +125,7 @@ struct HomeView: View {
                 .buttonStyle(.bordered)
 
                 Button {
-                    app.respring()
+                    app.showRespring = true
                 } label: {
                     Label("Respring", systemImage: "arrow.clockwise")
                         .frame(maxWidth: .infinity)

@@ -15,6 +15,7 @@ final class AppState: ObservableObject {
     @Published var banner: String?
     @Published var busy = false
     @Published var showConfirm = false
+    @Published var showRespring = false
 
     private let store = GestaltStore()
     private let backupManager = BackupManager()
@@ -100,20 +101,34 @@ final class AppState: ObservableObject {
         }
     }
 
-    /// 执行写入：取权 → 备份 → 渲染 → 原位写 → 读回校验 → 失败回滚
+    /// 执行写入：取权 → 重读最新缓存 → 重新生成并确认 diff → 备份 → 渲染 → 原位写 → 读回校验 → 失败回滚
     func executeWrite() {
-        guard let snapshot, !plan.isEmpty, !busy else { return }
+        guard !plan.isEmpty, !busy else { return }
         busy = true
         defer { busy = false }
         do {
             let providerImpl = router.provider(for: provider)
             try providerImpl.acquireAccess(to: GestaltStore.plistPath)
 
+            // 取权后重新读取磁盘上的最新缓存，避免用旧快照覆盖
             let originalData = try store.loadData()
-            let record = try backupManager.createBackup(from: originalData, snapshot: snapshot)
+            let freshSnapshot = try store.parse(originalData)
+            snapshot = freshSnapshot
+
+            if let profile = selectedProfile {
+                let freshPlan = try store.plan(profile: profile, snapshot: freshSnapshot)
+                if freshPlan.isEmpty {
+                    plan = []
+                    banner = "当前设备已经是该档案的目标值，无需写入。"
+                    return
+                }
+                plan = freshPlan
+            }
+
+            let record = try backupManager.createBackup(from: originalData, snapshot: freshSnapshot)
             reloadBackups()
 
-            let rendered = try store.render(snapshot: snapshot, changes: plan)
+            let rendered = try store.render(snapshot: freshSnapshot, changes: plan)
             try InPlaceWriter.write(rendered, to: GestaltStore.plistPath)
 
             if InPlaceWriter.readBackMatches(rendered, at: GestaltStore.plistPath) {
@@ -139,18 +154,24 @@ final class AppState: ObservableObject {
     }
 
     func restore(_ record: BackupRecord) {
+        guard !busy else { return }
+        busy = true
+        defer { busy = false }
         do {
+            // 先按当前路由取沙盒权限；App 重启后尚未取权时直接写会失败
+            let providerImpl = router.provider(for: provider)
+            try providerImpl.acquireAccess(to: GestaltStore.plistPath)
+
             let data = try backupManager.restoreData(for: record)
             try InPlaceWriter.write(data, to: GestaltStore.plistPath)
+            if !InPlaceWriter.readBackMatches(data, at: GestaltStore.plistPath) {
+                throw GestaltError.verificationFailed
+            }
+            plan = []
             banner = "已恢复备份 \(record.folderName)，请完整重启。"
             refresh()
         } catch {
             errorMessage = error.localizedDescription
         }
-    }
-
-    func respring() {
-        Respring.perform()
-        banner = "已发送 Respring（如未接入实现则无效果）"
     }
 }

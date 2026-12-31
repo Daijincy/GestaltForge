@@ -10,6 +10,7 @@ enum GestaltError: LocalizedError {
     case verificationFailed
     case noBackup
     case cacheLayoutMismatch
+    case unknownKey(String)
 
     var errorDescription: String? {
         switch self {
@@ -21,6 +22,7 @@ enum GestaltError: LocalizedError {
         case .verificationFailed: return "写入后读回校验失败，已尝试回滚"
         case .noBackup: return "没有可用备份"
         case .cacheLayoutMismatch: return "CacheData 布局与已知基线不匹配，已跳过槽位开关（green-tea / not-green-tea / wapi）"
+        case .unknownKey(let k): return "档案里有未在 MGKeys 中定义的键（会被跳过，已拒绝写入）：\(k)"
         }
     }
 }
@@ -119,7 +121,9 @@ final class GestaltStore {
         for (hash, value) in profile.values {
             if value.isPlaceholder { continue }
             if MGKeys.protectedKeys.contains(hash) { throw GestaltError.protectedKey(hash) }
-            guard let key = MGKeys.all.first(where: { $0.hash == hash }) else { continue }
+            guard let key = MGKeys.all.first(where: { $0.hash == hash }) else {
+                throw GestaltError.unknownKey(hash)
+            }
             let old = snapshot.rawValue(for: key)
             let new = value.plistValue
             if !Self.equal(old, new) {
@@ -131,6 +135,24 @@ final class GestaltStore {
                     newText: Self.text(new) ?? "?"
                 ))
             }
+        }
+
+        // 1b) CompatibleAppVariants 数组里的旧机型字符串改写为目标 ProductType（同 YumEdit）
+        if profile.rewriteCompatibleVariants == true,
+           let productValue = profile.values[MGKeys.productType.hash],
+           case .string(let newProduct) = productValue,
+           let oldProduct = snapshot.cacheExtra[MGKeys.productType.hash] as? String,
+           oldProduct != newProduct,
+           let variants = snapshot.cacheExtra[MGKeys.compatibleAppVariants.hash] as? [String],
+           variants.contains(oldProduct) {
+            let updated = variants.map { $0 == oldProduct ? newProduct : $0 }
+            changes.append(Change(
+                target: .extra(MGKeys.compatibleAppVariants, updated),
+                id: "extra:\(MGKeys.compatibleAppVariants.hash)",
+                title: "CompatibleAppVariants  [\(MGKeys.compatibleAppVariants.hash.prefix(8))…]",
+                oldText: Self.text(variants) ?? "?",
+                newText: Self.text(updated) ?? "?"
+            ))
         }
 
         // 2) ArtworkTraits 字典成员（机型名 / 灵动岛布局）

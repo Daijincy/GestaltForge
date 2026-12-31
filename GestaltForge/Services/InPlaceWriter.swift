@@ -1,17 +1,19 @@
 import Foundation
 import Darwin
 
-/// 原位写入：open + pwrite + F_FULLFSYNC，保持 inode 与属主不变（参考 Erosion-CN / YumEdit 的写法）。
+/// 原位写入：open + pwrite + ftruncate + F_FULLFSYNC，保持 inode 与属主不变（参考 Erosion-CN / YumEdit 的写法）。
 enum InPlaceWriter {
     enum WriteError: LocalizedError {
         case openFailed(Int32)
         case writeFailed(Int32)
+        case truncateFailed(Int32)
         case syncFailed(Int32)
 
         var errorDescription: String? {
             switch self {
             case .openFailed(let e): return "open 失败 errno=\(e)"
             case .writeFailed(let e): return "pwrite 失败 errno=\(e)"
+            case .truncateFailed(let e): return "ftruncate 失败 errno=\(e)"
             case .syncFailed(let e): return "fsync/F_FULLFSYNC 失败 errno=\(e)"
             }
         }
@@ -31,6 +33,9 @@ enum InPlaceWriter {
                 offset += n
             }
         }
+
+        // 新数据比旧文件短时，pwrite 不会截掉尾部残留字节，必须显式截断，否则 plist 尾部残留会导致解析失败
+        if ftruncate(fd, off_t(data.count)) != 0 { throw WriteError.truncateFailed(errno) }
 
         // 先把数据落到磁盘
         if fsync(fd) != 0 { throw WriteError.syncFailed(errno) }
