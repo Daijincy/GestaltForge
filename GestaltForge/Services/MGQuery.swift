@@ -4,7 +4,7 @@ import CoreFoundation
 /// 通过 libMobileGestalt 的 MGCopyAnswer 直接读取能力值。
 /// 这条路不需要沙盒逃逸，用于“只读状态展示”；写入缓存仍然需要漏洞通道。
 final class MGQuery {
-    private typealias CopyAnswerFunc = @convention(c) (CFStringRef, UnsafeMutableRawPointer?) -> Unmanaged<CFTypeRef>?
+    private typealias CopyAnswerFunc = @convention(c) (CFString, UnsafeMutableRawPointer?) -> Unmanaged<CFTypeRef>?
 
     private static let handle: UnsafeMutableRawPointer? = dlopen("/usr/lib/libMobileGestalt.dylib", RTLD_LAZY | RTLD_LOCAL)
 
